@@ -1,0 +1,136 @@
+/* Custom theme for News AI capstone presentation */
+
+.reveal h1, .reveal h2, .reveal h3 {
+  color: #5eead4;
+  text-transform: none;
+}
+
+.reveal .subtitle {
+  font-size: 1.4em;
+  color: #94a3b8;
+}
+
+.reveal .small {
+  font-size: 0.65em;
+  color: #94a3b8;
+}
+
+.reveal .press-hint kbd {
+  background: #1e3a5f;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.reveal blockquote {
+  border-left: 4px solid #0d9488;
+  padding-left: 1em;
+  font-style: italic;
+  width: 90%;
+}
+
+.reveal .agenda {
+  text-align: left;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.reveal .grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  text-align: left;
+}
+
+.reveal pre.diagram code {
+  font-size: 0.45em;
+  line-height: 1.35;
+  background: rgba(30, 58, 95, 0.6);
+  padding: 1em;
+  border-radius: 8px;
+}
+
+.reveal .flow span {
+  display: inline-block;
+  background: #1e3a5f;
+  color: #5eead4;
+  padding: 0.25em 0.6em;
+  margin: 0.15em;
+  border-radius: 6px;
+  font-size: 0.75em;
+}
+
+.reveal .stack-table, .reveal .api-table {
+  margin: 0 auto;
+  font-size: 0.75em;
+}
+
+.reveal .stack-table th {
+  background: #1e3a5f;
+  color: #fff;
+}
+
+.reveal .model-badge {
+  background: #0d9488;
+  color: #fff;
+  display: inline-block;
+  padding: 0.35em 0.8em;
+  border-radius: 20px;
+  font-size: 0.55em;
+  font-family: monospace;
+}
+
+.reveal .demo-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.reveal a.demo-btn {
+  background: #fff;
+  color: #1e3a5f !important;
+  padding: 0.6em 1.8em;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 0.85em;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.reveal a.demo-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.reveal .metrics {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.reveal .metric {
+  background: #1e3a5f;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.reveal .metric .val {
+  display: block;
+  font-size: 1.4em;
+  font-weight: bold;
+  color: #5eead4;
+}
+
+.reveal .metric .lbl {
+  font-size: 0.5em;
+  color: #94a3b8;
+}
+
+.reveal .cmd {
+  font-family: monospace;
+  color: #5eead4;
+}

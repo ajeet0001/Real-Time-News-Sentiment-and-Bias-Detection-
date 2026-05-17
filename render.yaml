@@ -1,0 +1,49 @@
+# Render Blueprint — News Sentiment & Bias Dashboard
+# Deploy: Dashboard → New → Blueprint → connect GitHub repo
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  # ---------- BACKEND (FastAPI + DistilBERT) ----------
+  - type: web
+    name: news-ai-backend
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: .
+    buildCommand: bash backend/render_build.sh
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: CORS_ORIGINS
+        fromService:
+          type: web
+          name: news-ai-frontend
+          property: host
+      - key: TRANSFORMERS_CACHE
+        value: /opt/render/project/src/.cache/huggingface
+      - key: HF_HOME
+        value: /opt/render/project/src/.cache/huggingface
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
+
+  # ---------- FRONTEND (Streamlit) ----------
+  - type: web
+    name: news-ai-frontend
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: .
+    buildCommand: pip install --upgrade pip && pip install -r frontend/requirements.txt
+    startCommand: cd frontend && streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false --server.enableCORS false --server.enableXsrfProtection false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: BACKEND_URL
+        fromService:
+          type: web
+          name: news-ai-backend
+          property: host
+      - key: API_TIMEOUT
+        value: "180"

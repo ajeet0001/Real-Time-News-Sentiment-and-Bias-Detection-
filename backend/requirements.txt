@@ -1,0 +1,31 @@
+# News AI Backend — Python 3.11 recommended (matches runtime.txt)
+
+# API stack (install together so pydantic-core wheel matches)
+fastapi>=0.109.0,<1.0.0
+uvicorn[standard]>=0.27.0,<1.0.0
+pydantic>=2.5.0,<3.0.0
+pydantic-core>=2.14.0,<3.0.0
+python-multipart>=0.0.6
+
+# Scraping
+newspaper3k>=0.2.8
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+lxml_html_clean>=0.1.0
+requests>=2.31.0
+feedparser>=6.0.0
+python-dateutil>=2.8.0
+tldextract>=5.0.0
+Pillow>=10.0.0
+
+# NumPy first (before torch / transformers)
+numpy>=1.26.4,<2.0.0; python_version < "3.13"
+numpy>=2.1.0,<2.5.0; python_version >= "3.13"
+
+# PyTorch CPU + transformers
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2.0,<3.0.0
+transformers>=4.36.0,<5.0.0
+tokenizers>=0.15.0
+safetensors>=0.4.0
+huggingface-hub>=0.20.0

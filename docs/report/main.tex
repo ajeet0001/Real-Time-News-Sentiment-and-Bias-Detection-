@@ -1,0 +1,532 @@
+% Capstone Report — Real-Time News Sentiment and Bias Detection Dashboard
+% Compile: pdflatex main.tex (run twice for TOC)
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+}
+
+% TOC: dotted leaders (image style)
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+
+% Front matter page numbers: Roman
+\newcommand{\frontmatterstart}{
+    \pagenumbering{roman}
+    \setcounter{page}{2}
+}
+
+% Main matter: Arabic from 1
+\newcommand{\mainmatterstart}{
+    \cleardoublepage
+    \pagenumbering{arabic}
+    \setcounter{page}{1}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!8}
+}
+
+%---------------------------------------------------------------------------
+\begin{document}
+
+% ===================== TITLE PAGE =====================
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    {\Large \textbf{CAPSTONE PROJECT REPORT}}\\[1.5cm]
+    {\huge \textbf{Real-Time News Sentiment and}}\\[0.3cm]
+    {\huge \textbf{Bias Detection Dashboard}}\\[2cm]
+    {\large An AI/NLP Based Full-Stack Application}\\[2.5cm]
+    {\large Submitted in partial fulfillment of the requirements}\\[0.3cm]
+    {\large for the degree of}\\[0.5cm]
+    {\Large \textbf{Master of Technology (M.Tech)}}\\[2cm]
+    \begin{tabular}{rl}
+        \textbf{Submitted by:} & [Student Name] \\
+        \textbf{Roll No:} & [Roll Number] \\
+        \textbf{Department:} & [Department Name] \\
+        \textbf{Institution:} & [University / College Name] \\
+    \end{tabular}\\[2cm]
+    {\large \textbf{Under the guidance of}}\\[0.3cm]
+    {\large [Guide Name, Designation]}\\[2cm]
+    {\large \textbf{Academic Year: 2025--2026}}\\[1cm]
+    \vfill
+\end{titlepage}
+
+\frontmatterstart
+
+% ===================== CERTIFICATE =====================
+\chapter*{Certificate}
+\addcontentsline{toc}{chapter}{Certificate}
+\thispagestyle{empty}
+
+This is to certify that the project report entitled \textbf{``Real-Time News Sentiment and Bias Detection Dashboard''} submitted by \textbf{[Student Name]} (Roll No: [Roll Number]) is a bonafide record of the work carried out under my supervision and guidance.
+
+The matter embodied in this report has not been submitted earlier for the award of any degree or diploma to the best of my knowledge.
+
+\vspace{2cm}
+\noindent
+\begin{tabular}{@{}p{0.45\textwidth}@{\hfill}p{0.45\textwidth}@{}}
+    & \textbf{[Guide Name]} \\
+    & Designation \\
+    & Department \\
+    & Date: \underline{\hspace{3cm}} \\
+\end{tabular}
+
+% ===================== DECLARATION =====================
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+\thispagestyle{empty}
+
+I hereby declare that the project report titled \textbf{``Real-Time News Sentiment and Bias Detection Dashboard''} submitted to [Institution Name] is my original work carried out during the academic year 2025--2026. I have duly acknowledged all sources of information and assistance received.
+
+\vspace{1.5cm}
+\noindent
+Place: \underline{\hspace{4cm}} \hfill Date: \underline{\hspace{3cm}}\\[1cm]
+Student Signature: \underline{\hspace{5cm}}\\[0.5cm]
+Name: [Student Name]\\
+Roll No: [Roll Number]
+
+% ===================== ACKNOWLEDGEMENT =====================
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+
+I express my sincere gratitude to my project guide \textbf{[Guide Name]} for continuous support, valuable suggestions, and encouragement throughout this capstone work.
+
+I thank the faculty and staff of the [Department Name] for providing laboratory facilities and academic guidance. I am also grateful to the open-source communities behind FastAPI, HuggingFace Transformers, Streamlit, and newspaper3k, whose tools made this project feasible.
+
+Finally, I thank my family and peers for their motivation and feedback during development and testing.
+
+\vspace{1cm}
+\noindent
+[Student Name]
+
+% ===================== ABSTRACT =====================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+In the digital news ecosystem, readers are exposed to large volumes of online articles that vary in sentiment, editorial slant, and sensational language. Manual evaluation of bias and tone does not scale. This project presents a \textbf{Real-Time News Sentiment and Bias Detection Dashboard}---a full-stack AI/NLP application that accepts news article URLs, automatically scrapes content, and performs transformer-based sentiment analysis together with hybrid lexicon-driven bias and sensational-tone detection.
+
+The system architecture separates concerns into a \textbf{FastAPI} backend and a \textbf{Streamlit} frontend. Article text is extracted using \texttt{newspaper3k}. Sentiment is classified using the lightweight \texttt{distilbert-base-uncased-finetuned-sst-2-english} model via HuggingFace Transformers on CPU with lazy loading. Bias is estimated through a weighted combination of subjectivity markers, emotional keyword density, sensational phrase patterns, and polarity extremity. The dashboard supports single-article analysis and multi-source comparison with Matplotlib visualizations.
+
+The application is optimized for cloud deployment on \textbf{Render} free tier without GPU dependencies. Experimental runs on sample news URLs demonstrate end-to-end functionality including API documentation, error handling, and comparative analytics. The project is suitable as a portfolio-quality capstone demonstrating practical NLP pipeline integration in a production-style web stack.
+
+\vspace{0.5cm}
+\noindent
+\textbf{Keywords:} Sentiment Analysis, Media Bias Detection, DistilBERT, FastAPI, Streamlit, NLP, News Scraping, Transformer Models.
+
+% ===================== LIST OF TABLES =====================
+\chapter*{List of Tables}
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+
+% ===================== LIST OF FIGURES =====================
+\chapter*{List of Figures}
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+
+% ===================== TABLE OF CONTENTS =====================
+\tableofcontents
+\cleardoublepage
+
+\mainmatterstart
+
+% =============================================================================
+\chapter{Introduction}
+% =============================================================================
+
+\section{Overview and Background}
+
+News consumption has shifted predominantly to digital platforms. Readers encounter headlines and articles from diverse publishers, each with distinct framing, emotional language, and editorial perspective. \textbf{Sentiment analysis} identifies whether text expresses positive, negative, or neutral attitude, while \textbf{bias detection} estimates how opinionated or sensational reporting may be.
+
+Natural Language Processing (NLP) and transformer models have made automated text understanding feasible at scale. Fine-tuned models such as DistilBERT provide efficient sentiment classification suitable for CPU deployment. Alongside deep learning, lexicon-based and rule-assisted methods remain valuable for interpretable bias indicators---especially in educational and portfolio projects where explainability matters.
+
+This capstone implements a deployable system that unifies scraping, NLP inference, and interactive visualization in a modular architecture.
+
+\section{Motivation}
+
+\begin{itemize}[leftmargin=*]
+    \item Growing concern over media bias and sensational reporting in online news.
+    \item Need for tools that help students, researchers, and citizens compare coverage across sources.
+    \item Demand for portfolio-ready projects demonstrating full-stack AI integration.
+    \item Requirement for lightweight, cloud-deployable NLP without expensive GPU infrastructure.
+\end{itemize}
+
+\section{Problem Statement}
+
+Given one or more news article URLs, the system must automatically:
+
+\begin{enumerate}[leftmargin=*]
+    \item Extract structured article content (title, body, summary, publish date).
+    \item Classify overall sentiment with confidence scores.
+    \item Estimate media bias level and sensational tone.
+    \item Present results through a REST API and interactive dashboard.
+    \item Support comparison of multiple articles with aggregate analytics.
+\end{enumerate}
+
+Failures such as invalid URLs, network timeouts, or blocked scraping must be handled gracefully.
+
+\section{Objectives}
+
+\begin{itemize}[leftmargin=*]
+    \item Design a modular FastAPI backend with documented endpoints.
+    \item Implement reliable article scraping with validation and timeouts.
+    \item Apply DistilBERT-based sentiment analysis with lazy model loading.
+    \item Develop hybrid bias and emotional-tone detection using lexicons.
+    \item Build a Streamlit dashboard with charts and comparison views.
+    \item Ensure Render free-tier compatibility (CPU, memory optimization).
+\end{itemize}
+
+\section{Scope}
+
+\textbf{In scope:} English news articles accessible via HTTP/HTTPS; single and multi-URL analysis (2--5 URLs); local and Render deployment; API documentation via Swagger.
+
+\textbf{Out of scope:} Non-English languages; paywalled content requiring authentication; legally certified bias adjudication; real-time streaming news feeds; mobile native applications.
+
+\section{Report Layout}
+
+Chapter~\ref{ch:background} presents technical background. Chapter~\ref{ch:proposed} describes the proposed system design. Chapter~\ref{ch:implementation} covers practical implementation. Chapter~\ref{ch:conclusion} concludes with findings and future work.
+
+% =============================================================================
+\chapter{Technical Background}
+\label{ch:background}
+% =============================================================================
+
+\section{Brief Overview}
+
+This project combines \textbf{web scraping}, \textbf{transformer-based classification}, and \textbf{heuristic NLP} in a three-tier flow: data acquisition, analysis, and presentation.
+
+\section{Natural Language Processing for News}
+
+\subsection{Text Preprocessing}
+
+Raw article text undergoes normalization: lowercasing, punctuation removal, stopword filtering, and whitespace cleanup. Preprocessing improves keyword-based bias signals by reducing noise from function words.
+
+\subsection{Sentiment Analysis with Transformers}
+
+Transformer models use self-attention to capture contextual meaning. \textbf{DistilBERT} distills BERT into a smaller, faster model while retaining strong performance on classification tasks. The SST-2 fine-tuned variant labels text as positive or negative with a confidence score---ideal for CPU inference in resource-constrained deployments.
+
+\subsection{Limitations of Pure Lexicon Methods}
+
+Keyword lists alone miss context (e.g., negation). Pure transformers lack explicit bias labels in this project. The proposed system therefore uses transformers for sentiment and lexicon hybrids for interpretable bias estimation.
+
+\section{Media Bias and Sensationalism}
+
+\subsection{Subjectivity and Opinion Language}
+
+Subjective reporting often includes first-person pronouns, modal verbs, and certainty markers (\textit{clearly, must, believe}). Higher density of such markers correlates with opinionated tone.
+
+\subsection{Emotional and Sensational Language}
+
+Sensational news employs emotionally charged vocabulary (\textit{shocking, outrage, scandal}) and clickbait phrases (\textit{you won't believe, breaking news}). Pattern matching and keyword density provide measurable signals.
+
+\subsection{Hybrid Scoring Approach}
+
+Combining multiple weak signals with weighted aggregation yields a single bias score mapped to discrete levels: Low, Medium, and High Bias.
+
+\section{Web Technologies}
+
+\subsection{FastAPI and REST APIs}
+
+FastAPI provides automatic OpenAPI documentation, Pydantic validation, and high performance for ML serving endpoints.
+
+\subsection{Streamlit for Dashboards}
+
+Streamlit enables rapid construction of data applications with widgets, progress indicators, and Matplotlib integration---suitable for capstone demonstrations.
+
+\subsection{Article Extraction with newspaper3k}
+
+The \texttt{newspaper3k} library downloads HTML and extracts main article text, metadata, and summaries---reducing bespoke scraping code.
+
+% =============================================================================
+\chapter{Proposed System}
+\label{ch:proposed}
+% =============================================================================
+
+\section{Overview}
+
+The proposed system follows a \textbf{client--server} architecture. The Streamlit frontend acts as a client consuming JSON from the FastAPI backend. The backend orchestrates scraping and NLP modules without coupling logic to the UI.
+
+\section{System Architecture}
+
+\begin{figure}[htbp]
+    \centering
+    \fbox{\parbox{0.88\textwidth}{\centering
+        \vspace{0.3cm}
+        \textbf{User} $\rightarrow$ \textbf{Streamlit Dashboard}\\
+        $\downarrow$ HTTP POST (JSON)\\
+        \textbf{FastAPI Backend}\\
+        $\rightarrow$ Scraper $\rightarrow$ Preprocessing\\
+        $\rightarrow$ Sentiment (DistilBERT)\\
+        $\rightarrow$ Bias \& Tone (Lexicon)\\
+        $\downarrow$ JSON Response\\
+        \textbf{Charts \& Metrics}
+        \vspace{0.3cm}
+    }}
+    \caption{High-level system architecture}
+    \label{fig:architecture}
+\end{figure}
+
+\section{Data Flow Pipeline}
+
+\begin{enumerate}[leftmargin=*]
+    \item User submits URL(s) via dashboard.
+    \item Backend validates URL format and scheme.
+    \item Scraper downloads and parses article HTML.
+    \item Preprocessor cleans text for bias module.
+    \item DistilBERT pipeline returns sentiment label and score.
+    \item Bias module computes weighted score and tone metrics.
+    \item API returns structured JSON; frontend renders UI components.
+\end{enumerate}
+
+\section{Sentiment Analysis Module}
+
+The sentiment module loads the HuggingFace pipeline once per process (\texttt{lru\_cache}). Input text is truncated to fit model limits. Output labels are normalized to POSITIVE, NEGATIVE, or NEUTRAL with confidence in $[0,1]$.
+
+\section{Bias Detection Module}
+
+Table~\ref{tab:bias-weights} defines the hybrid bias composition.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Bias score component weights}
+    \label{tab:bias-weights}
+    \begin{tabular}{@{}llc@{}}
+        \toprule
+        \textbf{Component} & \textbf{Description} & \textbf{Weight} \\
+        \midrule
+        Subjectivity & Opinion markers density & 30\% \\
+        Emotional keywords & Sensational word density & 25\% \\
+        Sensational phrases & Regex pattern matches & 20\% \\
+        Tone extremity & Positive/negative imbalance & 15\% \\
+        Preprocessed keywords & Emotional density on cleaned text & 10\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Emotional Tone Detection}
+
+Emotional tone aggregates emotional density, sensational phrases, and polarity extremity into categories: \textit{Neutral}, \textit{Moderately Emotional}, and \textit{Highly Sensational}.
+
+\section{Multi-Article Comparison}
+
+The compare endpoint processes 2--5 URLs independently, collects per-article results, and computes average sentiment (signed) and average bias scores for charting.
+
+\section{Error Handling and Security}
+
+\begin{itemize}[leftmargin=*]
+    \item Pydantic \texttt{HttpUrl} validation on inputs.
+    \item CORS middleware for frontend origins.
+    \item Scraper timeouts (15 seconds) and custom \texttt{ScraperError} exceptions.
+    \item HTTP 400 for client/scraping errors; HTTP 500 for server failures.
+\end{itemize}
+
+\section{Deployment Model}
+
+Two Render web services host backend and frontend separately. Build step pre-caches DistilBERT weights. Environment variables configure CORS, API URL, and HuggingFace cache paths.
+
+% =============================================================================
+\chapter{Practical Implementation}
+\label{ch:implementation}
+% =============================================================================
+
+\section{Overview}
+
+The implementation is organized under \texttt{news\_ai\_system/} with separate \texttt{backend/} and \texttt{frontend/} packages, deployment manifests, and tests.
+
+\section{Technology Stack}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Technology stack}
+    \label{tab:stack}
+    \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Layer} & \textbf{Technologies} \\
+        \midrule
+        API & FastAPI, Uvicorn, Pydantic v2 \\
+        Frontend & Streamlit, Requests, Pandas, Matplotlib \\
+        NLP & HuggingFace Transformers, DistilBERT SST-2 \\
+        Bias/Tone & Custom lexicons (Python) \\
+        Scraping & newspaper3k, lxml, lxml\_html\_clean \\
+        Runtime & Python 3.11.9, PyTorch CPU, NumPy \\
+        Deployment & Render Blueprint (\texttt{render.yaml}) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{System Design --- File Structure}
+
+\begin{lstlisting}[caption={Project directory structure}]
+news_ai_system/
+|-- backend/
+|   |-- main.py           # FastAPI app, routes, CORS
+|   |-- scraper.py        # URL validation, newspaper3k
+|   |-- sentiment.py      # DistilBERT pipeline (lazy)
+|   |-- bias.py           # Bias + emotional tone
+|   |-- preprocessing.py  # Stopwords, cleaning
+|   `-- requirements.txt
+|-- frontend/
+|   |-- app.py            # Streamlit dashboard
+|   `-- requirements.txt
+|-- tests/
+|   `-- test_api_examples.py
+|-- docs/report/          # This LaTeX report
+|-- render.yaml
+|-- runtime.txt
+`-- README.md
+\end{lstlisting}
+
+\section{API Design}
+
+\subsection{Endpoints}
+
+\begin{table}[htbp]
+    \centering
+    \caption{REST API endpoints}
+    \label{tab:api}
+    \begin{tabular}{@{}llp{6.5cm}@{}}
+        \toprule
+        \textbf{Method} & \textbf{Path} & \textbf{Description} \\
+        \midrule
+        GET & \texttt{/} & Service status message \\
+        GET & \texttt{/health} & Health check for Render \\
+        GET & \texttt{/docs} & Swagger UI documentation \\
+        POST & \texttt{/analyze} & Single article analysis \\
+        POST & \texttt{/compare} & Multi-article comparison \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Sample Request and Response}
+
+\textbf{Request:}
+\begin{lstlisting}
+POST /analyze
+{"url": "https://www.bbc.com/news/world"}
+\end{lstlisting}
+
+\textbf{Response (abbreviated):}
+\begin{lstlisting}
+{
+  "title": "...",
+  "summary": "...",
+  "sentiment": {"label": "NEGATIVE", "score": 0.91},
+  "bias": {"level": "Medium Bias", "score": 0.45},
+  "emotional_tone": {"tone": "Moderately Emotional", ...}
+}
+\end{lstlisting}
+
+\section{Scraper Implementation}
+
+The scraper configures \texttt{newspaper3k} with a browser user-agent, 15-second timeout, and disabled image fetching. URL validation uses \texttt{urlparse} and regex. Empty content raises \texttt{ScraperError}.
+
+\section{Sentiment Implementation}
+
+Model: \texttt{distilbert-base-uncased-finetuned-sst-2-english}. The pipeline is cached with \texttt{@lru\_cache(maxsize=1)}. Device index $-1$ forces CPU execution suitable for Render free tier.
+
+\section{Dashboard Implementation}
+
+The Streamlit app provides three tabs: Single Article, Compare Articles, and About. Sidebar settings include backend URL and health-check button. Comparison view uses horizontal Matplotlib bar charts and a Pandas summary table.
+
+\section{Performance Optimizations}
+
+\begin{itemize}[leftmargin=*]
+    \item DistilBERT instead of BERT-large ($\sim$66M vs $\sim$340M parameters).
+    \item Lazy model loading on first inference request.
+    \item Text truncation before transformer input.
+    \item No NLTK/TextBlob dependency (stable Windows installs).
+    \item Build-time model download on Render.
+\end{itemize}
+
+\section{Key Engineering Challenges}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Windows dependency issues} --- Resolved by removing NLTK/TextBlob; added \texttt{lxml\_html\_clean} for newspaper3k.
+    \item \textbf{NumPy version conflicts} --- Python 3.11 venv with pinned compatible wheels.
+    \item \textbf{Cold start latency} --- Mitigated via build-time HuggingFace cache.
+    \item \textbf{Scraper blocking} --- Handled with clear HTTP 400 error messages.
+\end{enumerate}
+
+\section{Testing}
+
+\texttt{tests/test\_api\_examples.py} includes root/health checks, invalid URL validation, and optional integration tests against live URLs (marked \texttt{slow}).
+
+\section{Outcome}
+
+The system runs locally with:
+\begin{itemize}[leftmargin=*]
+    \item Backend: \texttt{uvicorn main:app --reload} on port 8000
+    \item Frontend: \texttt{streamlit run app.py} on port 8501
+    \item Interactive API docs at \texttt{/docs}
+\end{itemize}
+
+Successful analysis displays sentiment label, confidence, bias level, bias score, and emotional tone metrics with comparison charts for multiple sources.
+
+% =============================================================================
+\chapter{Conclusion}
+\label{ch:conclusion}
+% =============================================================================
+
+This capstone project successfully delivered a \textbf{Real-Time News Sentiment and Bias Detection Dashboard} integrating web scraping, transformer-based sentiment analysis, hybrid bias detection, and an interactive Streamlit frontend backed by FastAPI.
+
+The modular architecture supports maintainability and cloud deployment. DistilBERT provides accurate sentiment classification on CPU, while lexicon-based bias scoring offers interpretable components for academic evaluation.
+
+\textbf{Future work} includes: fine-tuned bias classifiers on labeled datasets, persistent storage of analysis history, RSS ingestion, Docker packaging, authentication, and multilingual support.
+
+The project demonstrates practical end-to-end NLP pipeline engineering suitable for M.Tech capstone submission and professional portfolio presentation.
+
+% =============================================================================
+% REFERENCES (optional)
+% =============================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{distilbert}
+Sanh, V., et al. (2019). \textit{DistilBERT, a distilled version of BERT}. arXiv:1910.01108.
+
+\bibitem{transformers}
+Wolf, T., et al. (2020). \textit{Transformers: State-of-the-Art Natural Language Processing}. ACL Demo.
+
+\bibitem{fastapi}
+Ramírez, S. (2018--present). \textit{FastAPI Framework}. \url{https://fastapi.tiangolo.com}
+
+\bibitem{newspaper}
+newspaper3k: News article extraction. \url{https://github.com/codelucas/newspaper}
+
+\bibitem{streamlit}
+Streamlit Inc. \textit{Streamlit Documentation}. \url{https://docs.streamlit.io}
+
+\end{thebibliography}
+
+\end{document}
